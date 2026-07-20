@@ -8,6 +8,7 @@ import (
 	"fmt"
 
 	"github.com/vishvananda/netlink"
+	"github.com/vishvananda/netlink/nl"
 	wgtun "golang.zx2c4.com/wireguard/tun"
 )
 
@@ -55,6 +56,9 @@ func (tun *TunAdapter) setupAddress(addr string) error {
 	}
 	if err := netlink.LinkSetMTU(nlintf, int(tun.mtu)); err != nil {
 		return fmt.Errorf("failed to set link MTU: %w", err)
+	}
+	if err := netlink.LinkSetIP6AddrGenMode(nlintf, nl.IN6_ADDR_GEN_MODE_NONE); err != nil {
+		return fmt.Errorf("failed to set IPv6 addrgenmode: %w", err)
 	}
 	if err := netlink.LinkSetUp(nlintf); err != nil {
 		return fmt.Errorf("failed to bring link up: %w", err)
